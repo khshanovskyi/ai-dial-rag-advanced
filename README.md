@@ -155,6 +155,52 @@ What do you know about the DIALX community?
 What do you think about the dinosaur era? Why did they die?
 ```
 
+## 🗄️ Viewing data in PostgreSQL
+
+After running the app, you can inspect the stored vectors in the database.
+
+### Connecting to the database
+
+**From your machine (if you have `psql` installed):**
+```bash
+PGPASSWORD=postgres psql -h localhost -p 5433 -U postgres -d vectordb
+```
+
+**Via Docker (no local `psql` required):**
+```bash
+docker exec -it pgvector-db psql -U postgres -d vectordb
+```
+
+**Using a GUI (pgAdmin, DBeaver, etc.):**
+- **Host:** `localhost`
+- **Port:** `5433`
+- **Database:** `vectordb`
+- **User:** `postgres`
+- **Password:** `postgres`
+
+### Example SELECT queries
+
+Once connected, you can run:
+
+```sql
+-- Row count
+SELECT COUNT(*) FROM vectors;
+
+-- Rows with text preview (no embedding)
+SELECT id, document_name, LEFT(text, 80) AS text_preview FROM vectors LIMIT 10;
+
+-- Text preview plus a short embedding preview (pgvector does not support subscripting; cast to text)
+SELECT id, document_name, LEFT(text, 60) AS text_preview,
+       LEFT(embedding::text, 100) AS embedding_preview
+FROM vectors LIMIT 5;
+
+-- Count by document name
+SELECT document_name, COUNT(*) FROM vectors GROUP BY document_name;
+```
+
+To exit `psql`, type `\q`.
+
+
 ## 🛠️ Troubleshooting
 
 **Common Issues:**
